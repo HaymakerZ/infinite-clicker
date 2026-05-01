@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Infinite Clicker</title>
+
+<style>
+:root {
+    --neon-blue: #00aaff;
+    --neon-blue-soft: #0088cc;
+    --glass-bg: rgba(0, 0, 25, 0.55);
+    --card-bg: rgba(0, 0, 35, 0.9);
+    --card-border: #00aaff;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, #101030 0, #050510 55%, #000008 100%);
+    font-family: Arial, sans-serif;
+    color: white;
+    overflow: hidden;
+}
+
+/* Sidebar */
+#sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 240px;
+    height: 100vh;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border-right: 2px solid var(--neon-blue);
+    box-shadow: 0 0 25px var(--neon-blue);
+    padding: 20px;
+    z-index: 1000;
+}
+
+.sideButton {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: rgba(0,0,35,0.8);
+    border: 2px solid var(--neon-blue-soft);
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    box-shadow: 0 0 12px var(--neon-blue);
+    transition: 0.2s;
+}
+.sideButton:hover { background: #003355; }
+.sideButton.active {
+    background: #002244;
+    border-color: var(--neon-blue);
+}
+
+/* Panels */
+.panel {
+    position: absolute;
+    left: 260px;
+    top: 20px;
+    width: calc(100% - 300px);
+    height: calc(100% - 40px);
+    background: var(--glass-bg);
+    border: 2px solid var(--neon-blue);
+    box-shadow: 0 0 25px var(--neon-blue);
+    padding: 20px;
+    display: none;
+    overflow-y: auto;
+    border-radius: 12px;
+    z-index: 900;
+}
+
+/* Login panel */
+#loginPanel {
+    display: block;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 360px;
+    background: var(--glass-bg);
+    border: 2px solid var(--neon-blue);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    z-index: 999999;
+}
+#loginPanel input {
+    width: 90%;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: rgba(0,0,35,0.8);
+    border: 1px solid var(--neon-blue-soft);
+    color: white;
+    border-radius: 6px;
+}
+#loginPanel button {
+    padding: 10px 14px;
+    margin: 5px;
+    background: #002244;
+    border: 2px solid var(--neon-blue);
+    color: white;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+/* Click button */
+#clickButton {
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle at 30% 20%, #1a1a40 0, #050515 60%, #000008 100%);
+    border: 4px solid var(--neon-blue);
+    box-shadow: 0 0 25px var(--neon-blue), 0 0 60px rgba(0,170,255,0.5);
+    border-radius: 12px;
+    cursor: pointer;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Floating text */
+.floatText {
+    position: absolute;
+    color: #66ddff;
+    font-size: 18px;
+    pointer-events: none;
+    animation: floatUp 0.7s ease-out forwards;
+    text-shadow: 0 0 8px #66ddff;
+}
+@keyframes floatUp {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-40px); }
+}
+
+/* HUD */
+#hud {
+    position: fixed !important;
+    top: 20px !important;
+    right: 20px !important;
+    z-index: 999999999 !important;
+    display: block !important;
+    font-size: 22px;
+    background: rgba(0,0,35,0.7);
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 2px solid var(--neon-blue);
+    box-shadow: 0 0 18px var(--neon-blue);
+}
+
+/* Toast */
+#toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(0,0,35,0.95);
+    border: 2px solid var(--neon-blue);
+    padding: 12px 16px;
+    border-radius: 10px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: 0.2s;
+    box-shadow: 0 0 18px var(--neon-blue);
+    z-index: 999999999;
+}
+#toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Cards */
+.cardGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 200px);
+    gap: 16px;
+}
+.neonCard {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    box-shadow: 0 0 18px var(--neon-blue);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+}
+.neonCardTitle { font-weight: bold; margin-bottom: 4px; }
+.neonCardDesc { font-size: 12px; color: #a0dfff; margin-bottom: 6px; }
+.neonCardCost { font-size: 12px; margin-bottom: 8px; }
+
+/* Achievements */
+.achievementItem {
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(0,0,35,0.7);
+    border: 1px solid rgba(0,170,255,0.3);
+    font-size: 14px;
+}
+.achievementItem.unlocked {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 12px var(--neon-blue);
+    color: #a0e8ff;
+}
+
+/* Leaderboard */
+.leaderboardRow {
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: rgba(0,0,35,0.8);
+    border: 1px solid rgba(0,170,255,0.4);
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="hud">
+    Money: <span id="moneyText">0</span> — CPS: <span id="cpsText">0</span>
+</div>
+
+<div id="toast"></div>
+
+<div id="sidebar">
+    <button class="sideButton" onclick="showPanel('gamePanel')">Game</button>
+    <button class="sideButton" onclick="showPanel('upgradesPanel')">Upgrades</button>
+    <button class="sideButton" onclick="showPanel('autoMultPanel')">Auto‑Mult</button>
+    <button class="sideButton" onclick="showPanel('achievementsPanel')">Achievements</button>
+    <button class="sideButton" onclick="showPanel('leaderboardPanel')">Leaderboard</button>
+    <button class="sideButton" onclick="showPanel('prestigePanel')">Prestige</button>
+</div>
+
+<div id="gamePanel" class="panel" style="display:block;">
+    <div id="clickButton"></div>
+</div>
+
+<div id="upgradesPanel" class="panel">
+    <h2>Upgrades</h2>
+    <div id="upgradeList" class="cardGrid"></div>
+</div>
+
+<div id="autoMultPanel" class="panel">
+    <h2>Auto‑Multiplier Upgrades</h2>
+    <div id="autoMultList" class="cardGrid"></div>
+</div>
+
+<div id="achievementsPanel" class="panel">
+    <h2>Achievements</h2>
+    <div id="achievementList"></div>
+</div>
+
+<div id="leaderboardPanel" class="panel">
+    <h2>Leaderboard</h2>
+    <div id="leaderboardList"></div>
+</div>
+
+<div id="prestigePanel" class="panel">
+    <h2>Prestige</h2>
+    <p>Prestige resets progress for Prestige Points.</p>
+    <button onclick="doPrestige()">Prestige</button>
+</div>
+
+<div id="loginPanel">
+    <h2>Login</h2>
+    <input id="loginEmail" placeholder="Email">
+    <input id="loginPassword" placeholder="Password" type="password">
+    <button onclick="loginEmailPassword()">Login</button>
+    <button onclick="googleLogin()">Login with Google</button>
+    <div id="authError" style="color:red;margin-top:10px;"></div>
+</div>
+
+<!-- Ban screen -->
+<div id="banScreen" style="
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    width:420px;
+    background:rgba(0,0,35,0.85);
+    border:3px solid #ff0033;
+    box-shadow:0 0 25px #ff0033;
+    padding:25px;
+    text-align:center;
+    border-radius:12px;
+    z-index:999999999;
+">
+    <h2 style="color:#ff3355; text-shadow:0 0 12px #ff0033;">Account Banned</h2>
+    <p style="color:#ff99aa;">Cheating was detected on this account.</p>
+    <p style="color:#ff99aa;">If you believe this was a mistake, you can request an unban.</p>
+    <p id="banTimeLeft" style="color:#ff99aa;"></p>
+    <button onclick="sendUnbanRequest()" style="
+        padding:10px 16px;
+        background:#002244;
+        border:2px solid #00aaff;
+        color:white;
+        cursor:pointer;
+        border-radius:6px;
+        margin-top:10px;
+    ">Request Unban</button>
+    <div id="appealStatus" style="margin-top:10px; color:#66ddff;"></div>
+</div>
+
+<!-- HIDDEN DEVELOPER CONSOLE (Mode C) -->
+<div id="devConsole" style="
+    display:none;
+    position:fixed;
+    bottom:20px;
+    left:20px;
+    width:420px;
+    height:260px;
+    background:black;
+    color:#00ff66;
+    font-family:monospace;
+    font-size:13px;
+    border:2px solid #00ff66;
+    padding:10px;
+    overflow-y:auto;
+    z-index:999999999;
+"></div>
+
+<!-- ULTRA DEBUG PANEL (Mode D) -->
+<div id="ultraDebug" style="
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    width:700px;
+    height:500px;
+    background:black;
+    color:#00ff66;
+    font-family:monospace;
+    font-size:13px;
+    border:3px solid #00ff66;
+    padding:10px;
+    overflow-y:auto;
+    z-index:999999999;
+">
+    <h2 style="margin-top:0;color:#00ff66;">ULTRA DEBUG PANEL</h2>
+    <canvas id="cpsGraph" width="660" height="120" style="border:1px solid #00ff66;"></canvas>
+    <pre id="debugLog"></pre>
+    <button onclick="exportDebugData()" style="
+        margin-top:10px;
+        padding:6px 10px;
+        background:black;
+        border:1px solid #00ff66;
+        color:#00ff66;
+        cursor:pointer;
+    ">Export Debug Data</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyByKZ12T6KQU8dEZntn1cH48XlUE8AJJV8",
+    authDomain: "jeffclickergame.firebaseapp.com",
+    projectId: "jeffclickergame",
+    storageBucket: "jeffclickergame.appspot.com",
+    messagingSenderId: "990092346459",
+    appId: "1:990092346459:web:b96c94543065f363b3eb7e",
+    measurementId: "G-KCNJNE67Q7"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* GAME STATE */
+let score = 0;
+let totalScore = 0;
+let autoMultLevel = 0;
+let prestigePoints = 0;
+
+let upgrades = { click1: 0, click2: 0, auto1: 0, auto2: 0 };
+let autoMultUpgrades = { mult1: 0, mult2: 0 };
+
+let achievements = {
+    firstClick:false, thousand:false, tenThousand:false,
+    hundredThousand:false, million:false
+};
+
+/* ADVANCED ANTI-CHEAT */
+let clicksThisSecond = 0;
+let lastSecond = Math.floor(Date.now() / 1000);
+let maxClicksPerSecond = 20;
+let maxGainPerClick = 1e12;
+let cheatFlagged = false;
+
+let lastClickTime = 0;
+let suspiciousClicks = 0;
+
+let lastFrameTime = performance.now();
+let timeWarpStrikes = 0;
+
+let devtoolsOpen = false;
+
+/* DEBUG SYSTEM VARIABLES */
+let debugMode = 0; // 0=off, 1=console, 2=ultra
+let peakCPS = 0;
+let cpsHistory = Array(50).fill(0); // 10s at 200ms
+let clickIntervals = [];
+let lastClickDebug = 0;
+let debugEvents = [];
+
+/* HUD FORCE FIX */
+function forceHUD() {
+    const hud = document.getElementById("hud");
+    if (!hud) return;
+    hud.style.display = "block";
+    hud.style.zIndex = "999999999";
+    hud.style.position = "fixed";
+    hud.style.top = "20px";
+    hud.style.right = "20px";
+    moneyText.textContent = Math.floor(score);
+}
+setInterval(forceHUD, 500);
+
+/* UI HELPERS */
+function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+}
+function spawnFloat(x, y, text) {
+    const el = document.createElement("div");
+    el.className = "floatText";
+    el.textContent = text;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 700);
+}
+function showPanel(id) {
+    if (cheatFlagged) return;
+    document.querySelectorAll('.panel').forEach(p => p.style.display = "none");
+    document.getElementById(id).style.display = "block";
+    document.querySelectorAll('.sideButton').forEach(b => b.classList.remove("active"));
+    const btn = [...document.querySelectorAll('.sideButton')].find(b => b.getAttribute("onclick").includes(id));
+    if (btn) btn.classList.add("active");
+    if (id === "leaderboardPanel") loadLeaderboard();
+}
+
+/* EXPONENTIAL POWER HELPERS */
+function getClickPowerFromLevels() {
+    const p1 = upgrades.click1 > 0 ? Math.pow(upgrades.click1, 1.2) : 0;
+    const p2 = upgrades.click2 > 0 ? Math.pow(upgrades.click2, 1.3) : 0;
+    return p1 * 1 + p2 * 5;
+}
+function getAutoPowerFromLevels() {
+    const a1 = upgrades.auto1 > 0 ? Math.pow(upgrades.auto1, 1.15) : 0;
+    const a2 = upgrades.auto2 > 0 ? Math.pow(upgrades.auto2, 1.25) : 0;
+    return a1 * 1 + a2 * 5;
+}
+function getAutoMultPowerFromLevels() {
+    const m1 = autoMultUpgrades.mult1 > 0 ? Math.pow(autoMultUpgrades.mult1, 1.1) : 0;
+    const m2 = autoMultUpgrades.mult2 > 0 ? Math.pow(autoMultUpgrades.mult2, 1.2) : 0;
+    return 1 + m1 * 1 + m2 * 5;
+}
+
+/* ADVANCED SYSTEMS */
+let critChance = 0;
+let autoMultBoost = 0;
+let offlineLevel = 0;
+let reactorLevel = 0;
+let comboLevel = 0;
+let prestigeBoost = 0;
+
+let costCrit = 150;
+let costAutoMultBoost = 300;
+let costOffline = 500;
+let costReactor = 800;
+let costCombo = 250;
+
+function applyCrit(gain) {
+    if (Math.random() * 100 < critChance) {
+        showToast("CRITICAL!");
+        return gain * 5;
+    }
+    return gain;
+}
+
+/* CLICK LOGIC */
+let combo = 0;
+let comboTimer = 0;
+
+function getPerClick() {
+    let base = 1;
+    base += getClickPowerFromLevels();
+    base += autoMultLevel;
+    base *= (1 + prestigePoints * 0.05);
+    base *= (1 + prestigeBoost);
+    return base;
+}
+
+clickButton.addEventListener("click", e => {
+    if (cheatFlagged) return;
+
+    const now = Date.now();
+    const nowSec = Math.floor(now / 1000);
+
+    if (nowSec !== lastSecond) {
+        lastSecond = nowSec;
+        clicksThisSecond = 0;
+    }
+    clicksThisSecond++;
+    if (clicksThisSecond > maxClicksPerSecond) {
+        flagCheat("CPS exceeded", "1d");
+        return;
+    }
+
+    if (lastClickTime !== 0) {
+        const diff = now - lastClickTime;
+        if (diff < 5) {
+            suspiciousClicks++;
+        } else {
+            suspiciousClicks = Math.max(0, suspiciousClicks - 1);
+        }
+        if (suspiciousClicks > 25) {
+            flagCheat("Auto-clicker pattern detected", "1w");
+            return;
+        }
+    }
+    lastClickTime = now;
+
+    // Debug: track click intervals
+    if (lastClickDebug !== 0) {
+        clickIntervals.push(now - lastClickDebug);
+        if (clickIntervals.length > 50) clickIntervals.shift();
+    }
+    lastClickDebug = now;
+
+    let gain = getPerClick();
+    gain = applyCrit(gain);
+    gain *= 1 + combo * (0.02 * comboLevel);
+
+    if (gain > maxGainPerClick) {
+        flagCheat("Impossible gain", "perm");
+        return;
+    }
+
+    score += gain;
+    totalScore += gain;
+    moneyText.textContent = Math.floor(score);
+    spawnFloat(e.clientX, e.clientY, "+" + Math.floor(gain));
+
+    combo++;
+    comboTimer = 2;
+
+    checkAchievements();
+});
+
+/* AUTO CLICKER */
+setInterval(() => {
+    if (cheatFlagged) return;
+    let gain = getAutoPowerFromLevels();
+    if (gain <= 0) return;
+    score += gain;
+    totalScore += gain;
+    moneyText.textContent = Math.floor(score);
+    spawnFloat(window.innerWidth / 2, window.innerHeight / 2, "+" + Math.floor(gain));
+    checkAchievements();
+}, 1000);
+
+/* AUTO MULTIPLIER */
+setInterval(() => {
+    if (cheatFlagged) return;
+    const gain = getAutoMultPowerFromLevels();
+    autoMultLevel += gain;
+    showToast("Auto‑Multiplier +" + gain.toFixed(2));
+}, 10000);
+
+/* COMBO TIMER */
+setInterval(() => {
+    if (comboTimer > 0) comboTimer--;
+    else combo = 0;
+}, 1000);
+
+/* TIME-WARP DETECTION */
+setInterval(() => {
+    const now = performance.now();
+    const diff = now - lastFrameTime;
+    if (diff < 0 || diff > 2000) {
+        timeWarpStrikes++;
+    } else {
+        timeWarpStrikes = Math.max(0, timeWarpStrikes - 1);
+    }
+    if (timeWarpStrikes > 5) {
+        flagCheat("Time warp detected", "2w");
+    }
+    lastFrameTime = now;
+}, 200);
+
+/* DEVTOOLS DETECTION */
+setInterval(() => {
+    const start = performance.now();
+    debugger;
+    const end = performance.now();
+    if (end - start > 50) {
+        devtoolsOpen = true;
+        flagCheat("Devtools detected", "1m");
+    }
+}, 1000);
+
+/* ANTI-CHEAT BAN HANDLER WITH DURATIONS */
+async function flagCheat(reason, duration = "perm") {
+    if (cheatFlagged) return;
+    cheatFlagged = true;
+
+    console.warn("CHEAT DETECTED:", reason);
+    logDebugEvent("CHEAT FLAG: " + reason);
+
+    const now = Date.now();
+    let banUntil = null;
+
+    if (duration === "1d") banUntil = now + 86400000;
+    if (duration === "1w") banUntil = now + 7 * 86400000;
+    if (duration === "2w") banUntil = now + 14 * 86400000;
+    if (duration === "1m") banUntil = now + 30 * 86400000;
+    if (duration === "perm") banUntil = "perm";
+
+    if (auth.currentUser) {
+        await db.collection("users").doc(auth.currentUser.uid).set({
+            banned: true,
+            banReason: reason,
+            banTime: now,
+            banUntil: banUntil
+        }, { merge: true });
+    }
+
+    lockGameForBan();
+}
+
+function lockGameForBan() {
+    document.querySelectorAll('.panel').forEach(p => p.style.display = "none");
+    if (sidebar) sidebar.style.display = "none";
+    if (clickButton) clickButton.style.display = "none";
+    banScreen.style.display = "block";
+}
+
+/* UNBAN REQUEST */
+async function sendUnbanRequest() {
+    if (!auth.currentUser) return;
+    const uid = auth.currentUser.uid;
+    await db.collection("unbanRequests").doc(uid).set({
+        uid: uid,
+        email: auth.currentUser.email || "unknown",
+        time: Date.now(),
+        status: "pending"
+    });
+    appealStatus.textContent = "Unban request submitted.";
+}
+
+/* BAN TIME LEFT */
+function updateBanTimeLeft() {
+    if (!auth.currentUser) return;
+
+    db.collection("users").doc(auth.currentUser.uid).get().then(doc => {
+        const d = doc.data();
+        if (!d || !d.banned) return;
+
+        if (d.banUntil === "perm") {
+            banTimeLeft.textContent = "Ban Duration: Permanent";
+            return;
+        }
+
+        const ms = d.banUntil - Date.now();
+        if (ms <= 0) {
+            banTimeLeft.textContent = "Ban expired — refresh the page.";
+            return;
+        }
+
+        const days = Math.floor(ms / 86400000);
+        const hours = Math.floor((ms % 86400000) / 3600000);
+        const mins = Math.floor((ms % 3600000) / 60000);
+
+        banTimeLeft.textContent =
+            `Ban expires in: ${days}d ${hours}h ${mins}m`;
+    });
+}
+setInterval(updateBanTimeLeft, 60000);
+updateBanTimeLeft();
+
+/* ACHIEVEMENTS */
+function checkAchievements() {
+    if (!achievements.firstClick && totalScore >= 10) unlockAchievement("firstClick");
+    if (!achievements.thousand && totalScore >= 1000) unlockAchievement("thousand");
+    if (!achievements.tenThousand && totalScore >= 10000) unlockAchievement("tenThousand");
+    if (!achievements.hundredThousand && totalScore >= 100000) unlockAchievement("hundredThousand");
+    if (!achievements.million && totalScore >= 1000000) unlockAchievement("million");
+}
+function unlockAchievement(key) {
+    achievements[key] = true;
+    showToast("Achievement unlocked!");
+    renderAchievements();
+    saveToCloud();
+}
+function renderAchievements() {
+    achievementList.innerHTML = "";
+    const list = [
+        ["firstClick", "First Click — Earn 10 money"],
+        ["thousand", "Getting Started — Earn 1,000 money"],
+        ["tenThousand", "Grinder — Earn 10,000 money"],
+        ["hundredThousand", "Serious Player — Earn 100,000 money"],
+        ["million", "Millionaire — Earn 1,000,000 money"]
+    ];
+    list.forEach(([key, text]) => {
+        const div = document.createElement("div");
+        div.className = "achievementItem";
+        if (achievements[key]) div.classList.add("unlocked");
+        div.textContent = text;
+        achievementList.appendChild(div);
+    });
+}
+
+/* LEVEL-250 UPGRADES */
+function renderUpgrades() {
+    upgradeList.innerHTML = "";
+    const items = [
+        ["click1", "Stronger Clicks I", "+exp power per level", 20],
+        ["click2", "Stronger Clicks II", "+exp power per level", 200],
+        ["auto1", "Auto‑Clicker I", "+exp auto/sec per level", 50],
+        ["auto2", "Auto‑Clicker II", "+exp auto/sec per level", 500]
+    ];
+    items.forEach(([key, title, desc, baseCost]) => {
+        const level = upgrades[key];
+        const cost = Math.floor(baseCost * Math.pow(1.18, level));
+        const card = document.createElement("div");
+        card.className = "neonCard";
+        card.innerHTML = `
+            <div class="neonCardTitle">${title} (Lv ${level}/250)</div>
+            <div class="neonCardDesc">${desc}</div>
+            <div class="neonCardCost">Cost: ${cost}</div>
+            <button onclick="buyUpgrade('${key}', ${baseCost})">
+                ${level >= 250 ? "MAX" : "Upgrade"}
+            </button>
+        `;
+        upgradeList.appendChild(card);
+    });
+}
+function buyUpgrade(key, baseCost) {
+    if (cheatFlagged) return;
+    const level = upgrades[key];
+    if (level >= 250) return showToast("Max level reached");
+    const cost = Math.floor(baseCost * Math.pow(1.18, level));
+    if (score < cost) return showToast("Not enough money");
+    score -= cost;
+    upgrades[key]++;
+    moneyText.textContent = Math.floor(score);
+    renderUpgrades();
+    saveToCloud();
+}
+
+/* AUTO-MULT UPGRADES */
+function renderAutoMultUpgrades() {
+    autoMultList.innerHTML = "";
+    const items = [
+        ["mult1", "Auto‑Mult I", "+exp every 10s", 100],
+        ["mult2", "Auto‑Mult II", "+exp every 10s", 1000]
+    ];
+    items.forEach(([key, title, desc, baseCost]) => {
+        const level = autoMultUpgrades[key];
+        const cost = Math.floor(baseCost * Math.pow(1.2, level));
+        const card = document.createElement("div");
+        card.className = "neonCard";
+        card.innerHTML = `
+            <div class="neonCardTitle">${title} (Lv ${level}/250)</div>
+            <div class="neonCardDesc">${desc}</div>
+            <div class="neonCardCost">Cost: ${cost}</div>
+            <button onclick="buyAutoMult('${key}', ${baseCost})">
+                ${level >= 250 ? "MAX" : "Upgrade"}
+            </button>
+        `;
+        autoMultList.appendChild(card);
+    });
+}
+function buyAutoMult(key, baseCost) {
+    if (cheatFlagged) return;
+    const level = autoMultUpgrades[key];
+    if (level >= 250) return showToast("Max level reached");
+    const cost = Math.floor(baseCost * Math.pow(1.2, level));
+    if (score < cost) return showToast("Not enough money");
+    score -= cost;
+    autoMultUpgrades[key]++;
+    moneyText.textContent = Math.floor(score);
+    renderAutoMultUpgrades();
+    saveToCloud();
+}
+
+/* PRESTIGE */
+function doPrestige() {
+    if (cheatFlagged) return;
+    if (score < 100000) {
+        showToast("Need 100,000 to Prestige");
+        return;
+    }
+    const gained = Math.floor(Math.log10(score) - 4);
+    if (gained > 0) {
+        prestigePoints += gained;
+        score = 0;
+        totalScore = 0;
+        autoMultLevel = 0;
+        upgrades = { click1: 0, click2: 0, auto1: 0, auto2: 0 };
+        autoMultUpgrades = { mult1: 0, mult2: 0 };
+        showToast("Prestiged! +" + gained);
+        moneyText.textContent = 0;
+        renderUpgrades();
+        renderAutoMultUpgrades();
+        renderAchievements();
+        saveToCloud();
+    }
+}
+
+/* LEADERBOARD */
+async function loadLeaderboard() {
+    const snap = await db.collection("users")
+        .orderBy("totalScore", "desc")
+        .limit(10)
+        .get();
+    leaderboardList.innerHTML = "";
+    let rank = 1;
+    snap.forEach(doc => {
+        const d = doc.data();
+        const row = document.createElement("div");
+        row.className = "leaderboardRow";
+        row.textContent = `#${rank} ${d.username || "Player"} — ${d.totalScore}`;
+        leaderboardList.appendChild(row);
+        rank++;
+    });
+}
+
+/* CLOUD SAVE */
+async function saveToCloud() {
+    if (!auth.currentUser || cheatFlagged) return;
+    await db.collection("users").doc(auth.currentUser.uid).set({
+        username: auth.currentUser.displayName || "Player",
+        score,
+        totalScore,
+        autoMultLevel,
+        prestigePoints,
+        upgrades,
+        autoMultUpgrades,
+        achievements
+    }, { merge: true });
+}
+async function loadCloudSave() {
+    const uid = auth.currentUser.uid;
+    const doc = await db.collection("users").doc(uid).get();
+    if (doc.exists) {
+        const d = doc.data();
+
+        // TEMP BAN CHECK
+        if (d.banned) {
+            if (d.banUntil !== "perm" && Date.now() > d.banUntil) {
+                await db.collection("users").doc(auth.currentUser.uid).set({
+                    banned: false,
+                    banReason: "",
+                    banTime: 0,
+                    banUntil: 0
+                }, { merge: true });
+            } else {
+                lockGameForBan();
+                return;
+            }
+        }
+
+        score = d.score || 0;
+        totalScore = d.totalScore || 0;
+        autoMultLevel = d.autoMultLevel || 0;
+        prestigePoints = d.prestigePoints || 0;
+        upgrades = d.upgrades || upgrades;
+        autoMultUpgrades = d.autoMultUpgrades || autoMultUpgrades;
+        achievements = d.achievements || achievements;
+        moneyText.textContent = Math.floor(score);
+    }
+    renderUpgrades();
+    renderAutoMultUpgrades();
+    renderAchievements();
+}
+
+/* AUTH */
+async function loginEmailPassword() {
+    try {
+        await auth.signInWithEmailAndPassword(loginEmail.value, loginPassword.value);
+        const doc = await db.collection("users").doc(auth.currentUser.uid).get();
+        if (doc.exists && doc.data().banned) {
+            lockGameForBan();
+            return;
+        }
+        loginPanel.style.display = "none";
+        gamePanel.style.display = "block";
+        loadCloudSave();
+    } catch (err) {
+        authError.textContent = err.message;
+    }
+}
+async function googleLogin() {
+    try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+        const doc = await db.collection("users").doc(auth.currentUser.uid).get();
+        if (doc.exists && doc.data().banned) {
+            lockGameForBan();
+            return;
+        }
+        loginPanel.style.display = "none";
+        gamePanel.style.display = "block";
+        loadCloudSave();
+    } catch (err) {
+        authError.textContent = err.message;
+    }
+}
+
+/* AUTO CLOUD SAVE */
+setInterval(() => {
+    if (auth.currentUser && !cheatFlagged) saveToCloud();
+}, 5000);
+
+/* OFFLINE, REACTOR, BOOSTS (simple) */
+let lastOnline = Date.now();
+function buyOffline() {
+    if (score < costOffline) return showToast("Not enough money");
+    offlineLevel++;
+    score -= costOffline;
+    costOffline = Math.floor(costOffline * 2.2);
+    showToast("Offline Earnings Improved!");
+}
+window.addEventListener("load", () => {
+    const now = Date.now();
+    const diff = Math.floor((now - lastOnline) / 1000);
+    if (offlineLevel > 0) {
+        const earned = diff * offlineLevel * 2;
+        score += earned;
+        showToast("Offline Earnings: +" + earned);
+    }
+    lastOnline = now;
+});
+function buyReactor() {
+    if (score < costReactor) return showToast("Not enough money");
+    reactorLevel++;
+    score -= costReactor;
+    costReactor = Math.floor(costReactor * 2.3);
+    showToast("Neon Reactor Upgraded!");
+}
+setInterval(() => {
+    if (reactorLevel > 0 && !cheatFlagged) {
+        const gain = reactorLevel * 3;
+        score += gain;
+        totalScore += gain;
+        moneyText.textContent = Math.floor(score);
+    }
+}, 1000);
+function buyCrit() {
+    if (score < costCrit) return showToast("Not enough money");
+    critChance += 2;
+    score -= costCrit;
+    costCrit = Math.floor(costCrit * 1.8);
+    showToast("Critical Chance +2%");
+}
+function buyAutoMultBoost() {
+    if (score < costAutoMultBoost) return showToast("Not enough money");
+    autoMultBoost++;
+    score -= costAutoMultBoost;
+    costAutoMultBoost = Math.floor(costAutoMultBoost * 2);
+    showToast("Auto‑Multiplier Boost +1");
+}
+setInterval(() => {
+    if (autoMultBoost > 0 && !cheatFlagged) {
+        autoMultLevel += autoMultBoost * 0.1;
+        showToast("Auto‑Multiplier +" + (autoMultBoost * 0.1).toFixed(2));
+    }
+}, 10000);
+function buyCombo() {
+    if (score < costCombo) return showToast("Not enough money");
+    comboLevel++;
+    score -= costCombo;
+    costCombo = Math.floor(costCombo * 1.9);
+    showToast("Click Combo Upgraded!");
+}
+function buyPrestigeBoost() {
+    if (prestigePoints <= 0) return showToast("Not enough Prestige Points");
+    prestigePoints--;
+    prestigeBoost += 0.05;
+    showToast("Permanent Prestige Boost +5%");
+}
+
+/* LIVE CPS DISPLAY */
+setInterval(() => {
+    if (!cheatFlagged) {
+        cpsText.textContent = clicksThisSecond;
+    }
+}, 200);
+
+/* UPDATE CPS GRAPH + PEAK CPS */
+setInterval(() => {
+    if (cheatFlagged) return;
+
+    cpsHistory.shift();
+    cpsHistory.push(clicksThisSecond);
+
+    if (clicksThisSecond > peakCPS) peakCPS = clicksThisSecond;
+
+    if (debugMode === 2) drawCPSGraph();
+}, 200);
+
+function drawCPSGraph() {
+    const canvas = document.getElementById("cpsGraph");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#00ff66";
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height - cpsHistory[0]);
+
+    for (let i = 1; i < cpsHistory.length; i++) {
+        const x = (i / cpsHistory.length) * canvas.width;
+        const y = canvas.height - cpsHistory[i];
+        ctx.lineTo(x, y);
+    }
+
+    ctx.stroke();
+}
+
+function logDebugEvent(msg) {
+    debugEvents.push(Date.now() + " — " + msg);
+    if (debugEvents.length > 200) debugEvents.shift();
+}
+
+/* HIDDEN DEV CONSOLE RENDER */
+function updateDevConsole() {
+    if (debugMode !== 1) return;
+
+    devConsole.innerHTML =
+        "CPS: " + clicksThisSecond + "\n" +
+        "Peak CPS: " + peakCPS + "\n" +
+        "Suspicious Clicks: " + suspiciousClicks + "\n" +
+        "Time Warp Strikes: " + timeWarpStrikes + "\n" +
+        "Devtools: " + (devtoolsOpen ? "OPEN" : "OK") + "\n" +
+        "Last 10 Intervals: " + clickIntervals.slice(-10).join(", ") + "\n" +
+        "Anti‑Cheat: " + (cheatFlagged ? "TRIGGERED" : "OK");
+}
+setInterval(updateDevConsole, 200);
+
+/* ULTRA DEBUG RENDER */
+function updateUltraDebug() {
+    if (debugMode !== 2) return;
+
+    debugLog.textContent =
+        "=== ANTI‑CHEAT EVENT LOG ===\n" +
+        debugEvents.slice(-50).join("\n");
+}
+setInterval(updateUltraDebug, 300);
+
+/* EXPORT DEBUG DATA */
+function exportDebugData() {
+    const data = {
+        cpsHistory,
+        peakCPS,
+        suspiciousClicks,
+        timeWarpStrikes,
+        devtoolsOpen,
+        clickIntervals,
+        debugEvents
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "debug_data.json";
+    a.click();
+}
+
+/* TILDE TOGGLE: off -> console -> ultra -> off */
+document.addEventListener("keydown", e => {
+    if (e.key === "`" || e.key === "~") {
+        debugMode = (debugMode + 1) % 3;
+        devConsole.style.display = (debugMode === 1) ? "block" : "none";
+        ultraDebug.style.display = (debugMode === 2) ? "block" : "none";
+    }
+});
+
+/* INIT */
+renderUpgrades();
+renderAutoMultUpgrades();
+renderAchievements();
+showPanel("gamePanel");
+</script>
+</body>
+</html>
